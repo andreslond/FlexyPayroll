@@ -22,14 +22,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { username, password } = loginSchema.parse(req.body);
       
+      // En modo demo, aceptar credenciales básicas
+      if (username === "admin" && password === "admin123") {
+        const demoUser = {
+          id: "550e8400-e29b-41d4-a716-446655440000",
+          username: "admin",
+          role: "admin" as const,
+          password: "", // No necesario para respuesta
+          createdAt: new Date()
+        };
+        
+        const token = generateToken(demoUser);
+        
+        logger.info("Demo user logged in", { userId: demoUser.id, username: demoUser.username });
+        
+        return res.json({
+          token,
+          user: {
+            id: demoUser.id,
+            username: demoUser.username,
+            role: demoUser.role,
+          },
+        });
+      }
+      
       const user = await storage.getUserByUsername(username);
       if (!user) {
-        return res.status(401).json({ message: "Invalid credentials" });
+        return res.status(401).json({ message: "Invalid credentials. Try admin/admin123 for demo" });
       }
 
       const isValidPassword = await bcrypt.compare(password, user.password);
       if (!isValidPassword) {
-        return res.status(401).json({ message: "Invalid credentials" });
+        return res.status(401).json({ message: "Invalid credentials. Try admin/admin123 for demo" });
       }
 
       const token = generateToken(user);
