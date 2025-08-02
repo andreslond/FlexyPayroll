@@ -60,6 +60,28 @@ console.log(`Initializing database connection...`);
 const sql = neon(dbUrl);
 const db = drizzle(sql);
 
+// Importar datos de demo
+import { allDemoData } from "./demo-data";
+
+// Forzar modo demo para mostrar funcionalidades
+let isDemoMode = true;
+
+const initializeDatabase = async () => {
+  try {
+    const { DatabaseMigrator } = await import("./migrations/migrator");
+    await DatabaseMigrator.runMigrations();
+    await DatabaseMigrator.seedTestData();
+    console.log("Base de datos inicializada correctamente");
+    isDemoMode = false;
+  } catch (error) {
+    console.warn("Base de datos no disponible, activando modo demo con datos en memoria");
+    isDemoMode = true;
+  }
+};
+
+// Ejecutar inicialización sin bloquear la aplicación
+initializeDatabase();
+
 export interface IStorage {
   // Users
   getUser(id: string): Promise<User | undefined>;
@@ -292,4 +314,33 @@ export class DatabaseStorage implements IStorage {
   }
 }
 
-export const storage = new DatabaseStorage();
+// Crear instancia de storage apropiada
+const createStorage = async () => {
+  // Si estamos en modo demo, usar datos precargados
+  if (isDemoMode) {
+    const { DemoStorage } = await import('./demo-storage');
+    return new DemoStorage();
+  }
+  
+  // Intentar usar base de datos real
+  try {
+    return new DatabaseStorage();
+  } catch (error) {
+    console.warn("Fallback a modo demo por error de base de datos");
+    const { DemoStorage } = await import('./demo-storage');
+    return new DemoStorage();
+  }
+};
+
+// Inicializar con DemoStorage por defecto para mostrar funcionalidades
+import { DemoStorage } from './demo-storage';
+export let storage: any = new DemoStorage();
+
+// Actualizar storage si es necesario
+createStorage().then(newStorage => {
+  storage = newStorage;
+  console.log(`Sistema de almacenamiento inicializado: ${isDemoMode ? 'Demo Mode' : 'Database Mode'}`);
+}).catch(() => {
+  console.log("Usando Demo Mode por defecto");
+  storage = new DemoStorage();
+});

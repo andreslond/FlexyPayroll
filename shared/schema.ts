@@ -1,9 +1,12 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, decimal, integer, timestamp, boolean, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, decimal, integer, timestamp, boolean, jsonb, pgSchema } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const users = pgTable("users", {
+// Crear el esquema ar_payrollFlex
+export const payrollSchema = pgSchema("ar_payrollFlex");
+
+export const users = payrollSchema.table("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   username: text("username").notNull().unique(),
   password: text("password").notNull(),
@@ -11,7 +14,7 @@ export const users = pgTable("users", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-export const employees = pgTable("employees", {
+export const employees = payrollSchema.table("employees", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: text("name").notNull(),
   position: text("position").notNull(),
@@ -23,7 +26,7 @@ export const employees = pgTable("employees", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-export const payrollRules = pgTable("payroll_rules", {
+export const payrollRules = payrollSchema.table("payroll_rules", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   position: text("position").notNull(),
   baseRate: decimal("base_rate", { precision: 10, scale: 2 }).notNull(),
@@ -34,7 +37,7 @@ export const payrollRules = pgTable("payroll_rules", {
   createdBy: varchar("created_by").references(() => users.id),
 });
 
-export const workSchedules = pgTable("work_schedules", {
+export const workSchedules = payrollSchema.table("work_schedules", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: text("name").notNull(),
   startTime: text("start_time").notNull(),
@@ -45,7 +48,7 @@ export const workSchedules = pgTable("work_schedules", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-export const specialRules = pgTable("special_rules", {
+export const specialRules = payrollSchema.table("special_rules", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: text("name").notNull(),
   description: text("description").notNull(),
@@ -55,7 +58,7 @@ export const specialRules = pgTable("special_rules", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-export const timeEntries = pgTable("time_entries", {
+export const timeEntries = payrollSchema.table("time_entries", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   employeeId: varchar("employee_id").references(() => employees.id).notNull(),
   date: text("date").notNull(),
@@ -66,7 +69,7 @@ export const timeEntries = pgTable("time_entries", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-export const payrollCalculations = pgTable("payroll_calculations", {
+export const payrollCalculations = payrollSchema.table("payroll_calculations", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   employeeId: varchar("employee_id").references(() => employees.id).notNull(),
   startDate: text("start_date").notNull(),

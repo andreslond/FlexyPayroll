@@ -1,0 +1,9 @@
+{
+  "scripts": {
+    "db:create-schema": "tsx server/migrations/sql-runner.ts 001_create_schema.sql",
+    "db:seed-test": "tsx server/migrations/sql-runner.ts 002_test_data.sql",
+    "db:migrate": "tsx server/migrations/migrator.ts",
+    "db:reset-test": "NODE_ENV=test tsx server/migrations/migrator.ts",
+    "db:reset-dev": "NODE_ENV=development tsx server/migrations/migrator.ts"
+  }
+}

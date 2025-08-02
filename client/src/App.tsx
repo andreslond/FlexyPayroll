@@ -13,6 +13,7 @@ import TimeEntries from "@/pages/time-entries";
 import Employees from "@/pages/employees";
 import Reports from "@/pages/reports";
 import NotFound from "@/pages/not-found";
+import DemoPage from "@/pages/demo";
 
 function Router() {
   const { isAuthenticated } = useAuth();
@@ -24,7 +25,8 @@ function Router() {
   return (
     <MainLayout>
       <Switch>
-        <Route path="/" component={Dashboard} />
+        <Route path="/" component={DemoPage} />
+        <Route path="/dashboard" component={Dashboard} />
         <Route path="/payroll-calculation" component={PayrollCalculation} />
         <Route path="/configuration" component={Configuration} />
         <Route path="/time-entries" component={TimeEntries} />
